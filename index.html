@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وصال الأشعة</title>
+
+<style>
+body {
+    background-color: #F2F7F8;
+    text-align: center;
+    font-family: Arial;
+    padding: 20px;
+}
+
+h1 {
+    color: #176B78;
+    font-size: 32px;
+}
+
+.card {
+    background-color: white;
+    border-radius: 20px;
+    padding: 25px;
+    margin: 25px auto;
+    max-width: 500px;
+}
+
+button {
+    background-color: #176B78;
+    color: white;
+    font-size: 18px;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    margin: 10px;
+    cursor: pointer;
+}
+
+input, select {
+    font-size: 18px;
+    padding: 10px;
+    margin: 10px;
+    max-width: 90%;
+}
+
+#message, #instructions {
+    font-size: 20px;
+    line-height: 1.8;
+    color: #333;
+    white-space: pre-line;
+}
+
+.credits {
+    margin: 35px auto 15px;
+    padding: 15px;
+    color: #176B78;
+    font-size: 15px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<h1>وصال الأشعة</h1>
+<p>نموذج أولي لتذكير المواعيد وتعليمات التحضير</p>
+
+<div class="card">
+<h2>محاكاة الموظف</h2>
+
+<label>اسم المراجع:</label>
+<br>
+<input id="patient" placeholder="اسم تجريبي">
+<br>
+
+<label>نوع الفحص:</label>
+<br>
+
+<select id="exam">
+<option value="">اختاري الفحص</option>
+<option value="abdomen">سونار البطن</option>
+<option value="abdomenpelvis">سونار البطن والحوض</option>
+<option value="pelvis">سونار الحوض</option>
+<option value="kidney">سونار الكلى والمثانة</option>
+<option value="ctkup">الأشعة المقطعية KUB</option>
+</select>
+
+<br>
+
+<label>موعد الفحص:</label>
+<br>
+<input type="date" id="date">
+<br>
+
+<button onclick="sendReminder()">محاكاة إرسال التذكير</button>
+
+<p id="message"></p>
+
+<button id="openLink" onclick="showInstructions()" hidden>
+فتح تعليمات الفحص
+</button>
+</div>
+
+<div class="card" id="patientPage" hidden>
+<h2>تعليمات موعدك</h2>
+<p id="examName"></p>
+<p id="instructions"></p>
+
+<button onclick="speakInstructions()">
+🔊 استمع إلى التعليمات
+</button>
+</div>
+
+<footer class="credits">
+<p>إعداد المتدربتين</p>
+<strong>ريوف العمري وريم الغامدي</strong>
+</footer>
+
+<script>
+
+let selectedExam = "";
+
+const examNames = {
+    abdomen: "سونار البطن",
+    abdomenpelvis: "سونار البطن والحوض",
+    pelvis: "سونار الحوض",
+    kidney: "سونار الكلى والمثانة",
+    ctkup: "الأشعة المقطعية KUB"
+};
+
+const preparations = {
+    abdomen: "يرجى الصيام لمدة 8 ساعات قبل الفحص، ويسمح بشرب الماء.",
+    abdomenpelvis: "يرجى الصيام لمدة 8 ساعات قبل الفحص، ويسمح بشرب الماء، مع ضرورة امتلاء المثانة.",
+    pelvis: "يرجى الحضور والمثانة ممتلئة، وعدم تفريغها قبل الفحص.",
+    kidney: "يرجى الحضور والمثانة ممتلئة، وعدم تفريغها قبل الفحص.",
+    ctkup: "يرجى اتباع تعليمات قسم الأشعة الخاصة بفحصك."
+};
+
+function sendReminder() {
+
+    let patient = document.getElementById("patient").value.trim();
+    selectedExam = document.getElementById("exam").value;
+    let date = document.getElementById("date").value;
+
+    if (patient === "" || selectedExam === "" || date === "") {
+        alert("يرجى إدخال البيانات كاملة");
+        return;
+    }
+
+    let firstMessage =
+    "مرحبًا " + patient +
+    "، نذكرك بموعدك في قسم الأشعة بتاريخ " + date;
+
+    let secondMessage =
+    "فحصك المحدد هو " + examNames[selectedExam] +
+    ". تعليمات التحضير: " + preparations[selectedExam];
+
+    document.getElementById("message").innerText =
+    "📩 الرسالة الأولى:\n" + firstMessage +
+    "\n\n📩 الرسالة الثانية:\n" + secondMessage;
+
+    document.getElementById("patientPage").hidden = true;
+    document.getElementById("openLink").hidden = false;
+}
+
+function showInstructions() {
+
+    document.getElementById("patientPage").hidden = false;
+
+    document.getElementById("examName").innerText =
+    "الفحص المحدد لموعدك: " + examNames[selectedExam];
+
+    document.getElementById("instructions").innerText =
+    preparations[selectedExam];
+
+}
+
+function speakInstructions() {
+
+    let text = document.getElementById("instructions").innerText;
+
+    let speech = new SpeechSynthesisUtterance(text);
+
+    speech.lang = "ar-SA";
+    speech.rate = 0.85;
+
+    speechSynthesis.cancel();
+    speechSynthesis.speak(speech);
+}
+
+</script>
+
+</body>
+</html>
